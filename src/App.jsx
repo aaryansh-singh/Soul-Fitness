@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
 import { MotionConfig, useScroll } from "framer-motion";
 import Navbar from "./components/Navbar";
 import ScrollCanvas from "./components/ScrollCanvas";
@@ -6,12 +6,19 @@ import Part1Hero from "./components/Part1Hero";
 import Part2Philosophy from "./components/Part2Philosophy";
 import Part3Programs from "./components/Part3Programs";
 import Part4SideViewCTA from "./components/Part4SideViewCTA";
-import Gallery from "./components/Gallery";
-import Testimonials from "./components/Testimonials";
-import FAQ from "./components/FAQ";
-import Contact from "./components/Contact";
-import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+
+const loadGallery = () => import("./components/Gallery");
+const loadTestimonials = () => import("./components/Testimonials");
+const loadFAQ = () => import("./components/FAQ");
+const loadContact = () => import("./components/Contact");
+const loadFooter = () => import("./components/Footer");
+
+const Gallery = lazy(loadGallery);
+const Testimonials = lazy(loadTestimonials);
+const FAQ = lazy(loadFAQ);
+const Contact = lazy(loadContact);
+const Footer = lazy(loadFooter);
 
 const PHASE_TARGETS = {
   home: 0,
@@ -27,6 +34,23 @@ export default function App() {
     target: sequenceRef,
     offset: ["start start", "end end"],
   });
+
+  // Warm below-the-fold chunks during browser idle time so nav jumps stay instant
+  useEffect(() => {
+    const prefetch = () => {
+      loadGallery();
+      loadTestimonials();
+      loadFAQ();
+      loadContact();
+      loadFooter();
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(prefetch, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(prefetch, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleNavigate = useCallback((target) => {
     if (target in PHASE_TARGETS && sequenceRef.current) {
@@ -49,7 +73,7 @@ export default function App() {
         <Navbar onNavigate={handleNavigate} />
 
         <main>
-          {/* 4-Part Scroll-Synced Storytelling Over Existing PNG Sequence */}
+          {/* 4-Part Scroll-Synced Storytelling Over WebP Frame Sequence */}
           <section
             ref={sequenceRef}
             id="home"
@@ -71,14 +95,18 @@ export default function App() {
             </div>
           </section>
 
-          {/* Lower Studio Sections */}
-          <Gallery />
-          <Testimonials />
-          <FAQ />
-          <Contact />
+          {/* Lower Studio Sections (Lazy-Loaded) */}
+          <Suspense fallback={<div className="min-h-[160px] bg-[#0A0F0B]" />}>
+            <Gallery />
+            <Testimonials />
+            <FAQ />
+            <Contact />
+          </Suspense>
         </main>
 
-        <Footer onNavigate={handleNavigate} />
+        <Suspense fallback={null}>
+          <Footer onNavigate={handleNavigate} />
+        </Suspense>
         <WhatsAppButton />
       </div>
     </MotionConfig>

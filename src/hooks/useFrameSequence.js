@@ -2,20 +2,55 @@ import { useEffect, useRef, useState } from "react";
 
 const FRAME_COUNT = 235;
 const FRAME_DIR = "/Asset/Clip";
-const CONCURRENCY = 10;
 const SMOOTHING = 0.14;
+
+function getConcurrency() {
+  if (typeof window === "undefined") return 6;
+  const isSmallScreen = window.innerWidth < 768;
+  const lowCores =
+    typeof navigator !== "undefined" &&
+    navigator.hardwareConcurrency &&
+    navigator.hardwareConcurrency <= 4;
+  return isSmallScreen || lowCores ? 4 : 8;
+}
+
+function getMaxDpr() {
+  if (typeof window === "undefined") return 1.5;
+  return window.innerWidth < 768 ? 1.5 : 2;
+}
 
 function framePath(index) {
   const num = String(index + 1).padStart(3, "0");
-  return `${FRAME_DIR}/ezgif-frame-${num}.png`;
+  return `${FRAME_DIR}/ezgif-frame-${num}.webp`;
 }
 
 /**
- * Preserves the seamless PNG sequence scroll-animation logic:
- * - Immediate render of the first frame
- * - Concurrent batch preloading of all 235 frames
+ * Build a keyframe-first preload order (excluding frame 0, which loads first):
+ * - Pass 1: every 4th frame (instant smooth scrubbing across full timeline)
+ * - Pass 2: remaining even frames
+ * - Pass 3: remaining odd frames
+ */
+function buildPreloadOrder() {
+  const seen = new Set([0]);
+  const order = [];
+  for (const step of [4, 2, 1]) {
+    for (let i = step; i < FRAME_COUNT; i += step) {
+      if (!seen.has(i)) {
+        seen.add(i);
+        order.push(i);
+      }
+    }
+  }
+  return order;
+}
+
+/**
+ * Optimized WebP sequence scroll-animation hook:
+ * - Immediate render & dismiss of loader on frame 0
+ * - Keyframe-first background preloading with adaptive mobile concurrency
+ * - Off-main-thread decode() before painting to avoid scroll jank
  * - Nearest-loaded fallback while scrubbing early
- * - DPR-aware object-fit: cover canvas drawing
+ * - Adaptive DPR-aware object-fit: cover canvas drawing
  * - Smooth requestAnimationFrame interpolation
  */
 export function useFrameSequence(canvasRef, scrollProgress) {
@@ -83,7 +118,7 @@ export function useFrameSequence(canvasRef, scrollProgress) {
     }
 
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, getMaxDpr());
       const width = window.innerWidth;
       const height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -158,24 +193,40 @@ export function useFrameSequence(canvasRef, scrollProgress) {
           resolve();
         };
 
-        img.onload = () => finish(true);
-        img.onerror = () => finish(false);
+        let settled = false;
+        const complete = (ok) => {
+          if (settled) return;
+          settled = true;
+          finish(ok);
+        };
+
+        img.onload = () => {
+          if (typeof img.decode === "function") {
+            img.decode().catch(() => {}).finally(() => complete(true));
+          } else {
+            complete(true);
+          }
+        };
+        img.onerror = () => complete(false);
       });
     }
 
     async function preloadAllFrames() {
       await loadFrame(0);
 
-      let nextIndex = 1;
+      const queue = buildPreloadOrder();
+      const concurrency = getConcurrency();
+      let cursor = 0;
+
       async function worker() {
-        while (nextIndex < FRAME_COUNT && !isCancelled) {
-          const i = nextIndex++;
-          await loadFrame(i);
+        while (cursor < queue.length && !isCancelled) {
+          const frameIndex = queue[cursor++];
+          await loadFrame(frameIndex);
         }
       }
 
       const workers = [];
-      for (let w = 0; w < CONCURRENCY; w++) {
+      for (let w = 0; w < concurrency; w++) {
         workers.push(worker());
       }
       await Promise.all(workers);
