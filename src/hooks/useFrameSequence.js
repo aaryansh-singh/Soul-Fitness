@@ -20,6 +20,7 @@ function framePath(index) {
  */
 export function useFrameSequence(canvasRef, scrollProgress) {
   const [loadProgress, setLoadProgress] = useState(0);
+  const [isReady, setIsReady] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const imagesRef = useRef(new Array(FRAME_COUNT));
@@ -148,6 +149,9 @@ export function useFrameSequence(canvasRef, scrollProgress) {
           loadedCount += 1;
           const pct = Math.round((loadedCount / FRAME_COUNT) * 100);
           setLoadProgress(pct);
+          if (index === 0) {
+            setIsReady(true);
+          }
           if (loadedCount === FRAME_COUNT) {
             setIsLoaded(true);
           }
@@ -195,5 +199,5 @@ export function useFrameSequence(canvasRef, scrollProgress) {
     };
   }, [canvasRef, scrollProgress]);
 
-  return { loadProgress, isLoaded };
+  return { loadProgress, isReady, isLoaded };
 }
