@@ -66,8 +66,9 @@ export default function Part4SideViewCTA({ scrollProgress }) {
     } catch (err) {
       console.error("Failed to save inquiry:", err);
       setStatus("error");
+      const detail = err?.message ? ` (${err.message})` : "";
       setFeedback(
-        "Could not save right now. Please try again or message us directly on WhatsApp."
+        `Could not save right now${detail}. Please try again or message us directly on WhatsApp.`
       );
     }
   };
@@ -129,14 +130,14 @@ export default function Part4SideViewCTA({ scrollProgress }) {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="block">
+              <label className="block min-w-0">
                 <span className="mb-1 block font-display text-[10px] uppercase tracking-[0.14em] text-[#F5F5F3]/65">
                   Preferred Practice
                 </span>
                 <select
                   value={formData.practice}
                   onChange={(e) => setFormData({ ...formData, practice: e.target.value })}
-                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-xs text-[#F5F5F3] outline-none transition focus:border-[#9D7AF2]/70"
+                  className="w-full rounded-xl border border-white/15 bg-black/40 pl-3 pr-8 py-2.5 text-xs text-[#F5F5F3] truncate outline-none transition focus:border-[#9D7AF2]/70"
                 >
                   {PROGRAMS.map((p) => (
                     <option key={p.id} value={p.title}>
@@ -146,14 +147,14 @@ export default function Part4SideViewCTA({ scrollProgress }) {
                 </select>
               </label>
 
-              <label className="block">
+              <label className="block min-w-0">
                 <span className="mb-1 block font-display text-[10px] uppercase tracking-[0.14em] text-[#F5F5F3]/65">
                   Preferred Batch
                 </span>
                 <select
                   value={formData.batch}
                   onChange={(e) => setFormData({ ...formData, batch: e.target.value })}
-                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-xs text-[#F5F5F3] outline-none transition focus:border-[#9D7AF2]/70"
+                  className="w-full rounded-xl border border-white/15 bg-black/40 pl-3 pr-8 py-2.5 text-xs text-[#F5F5F3] truncate outline-none transition focus:border-[#9D7AF2]/70"
                 >
                   <option value="Morning Batch">Morning Batch</option>
                   <option value="Evening Batch">Evening Batch</option>
