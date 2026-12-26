@@ -1,0 +1,10 @@
+{
+  "name": "Soul Fitness — Mindful Yoga & Fitness Studio",
+  "short_name": "Soul Fitness",
+  "description": "Small-batch yoga, strength & muscle gain, HIIT fat loss, breathwork, recovery, nutrition, and 1-on-1 personal training in Katara Hills, Bhopal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0F0B",
+  "theme_color": "#0A0F0B",
+  "lang": "en-IN"
+}

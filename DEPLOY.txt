@@ -1,0 +1,15 @@
+Soul Fitness — Production Build (Ready to Deploy)
+===================================================
+
+This branch contains ONLY the pre-built static production files.
+No Node.js, npm, or build step is required.
+
+How to deploy:
+1. Upload ALL files and folders from this branch directly into your website root
+   (e.g., `public_html/` on cPanel, Hostinger, or GoDaddy).
+2. Make sure `index.html`, `assets/`, and `Asset/` sit directly inside `public_html/`
+   (not nested inside an extra subfolder).
+3. Visit the domain — everything (React app, WebP scroll frames, Supabase inquiry form,
+   and SEO/LLM files) works immediately out of the box.
+
+Note: Do NOT edit files on this branch directly; source code lives on the `main` branch.
