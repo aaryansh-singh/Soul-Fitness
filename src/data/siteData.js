@@ -205,6 +205,16 @@ export const FAQS = [
       "Absolutely. Every class in our Katara Hills studio is conducted in small batches so postures, strength drills, and breathing techniques can be scaled smoothly for beginners as well as regular practitioners.",
   },
   {
+    question: "Can Soul Fitness help with fat loss, muscle gain, and recovery?",
+    answer:
+      "Yes. Our weekly schedule combines HIIT & Weight Management for sustainable fat loss and metabolism, Functional Strength Training for lean muscle gain and joint stability, and Gentle Yoga, Stretch, Breathwork, and Meditation for active recovery, posture relief, and deeper sleep.",
+  },
+  {
+    question: "Do you provide nutrition and lifestyle coaching alongside yoga?",
+    answer:
+      "Yes. Our Nutrition & Lifestyle coaching focuses on practical, sustainable daily eating and recovery habits tailored around Bhopal routines — helping you build steady energy and healthy weight without extreme dieting.",
+  },
+  {
     question: "Do I need to bring my own yoga mat?",
     answer:
       "We recommend bringing your personal mat for hygiene and comfort, though a limited number of clean studio mats and props (blocks, straps) are available for trial sessions.",
